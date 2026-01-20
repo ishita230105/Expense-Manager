@@ -18,3 +18,12 @@ class ExpenseTrackerApp:
 
         self.create_widgets()
         self.load_data_from_db()
+    def setup_database(self):
+        cursor = self.conn.cursor()
+        cursor.execute('''CREATE TABLE IF NOT EXISTS expenses 
+                          (id INTEGER PRIMARY KEY AUTOINCREMENT, date TEXT, category TEXT, amount REAL)''')
+        cursor.execute('''CREATE TABLE IF NOT EXISTS settings 
+                          (key TEXT PRIMARY KEY, value REAL)''')
+        cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('budget', 0.0)")
+        self.conn.commit()
+
