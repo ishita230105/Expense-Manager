@@ -1,9 +1,8 @@
 import tkinter as tk
 from tkinter import ttk, messagebox, simpledialog, filedialog
 import sqlite3
-import csv  # New import for exporting
+import csv
 from datetime import datetime
-from fpdf import FPDF
 
 class ExpenseTrackerApp:
     def __init__(self, root):
@@ -26,4 +25,16 @@ class ExpenseTrackerApp:
                           (key TEXT PRIMARY KEY, value REAL)''')
         cursor.execute("INSERT OR IGNORE INTO settings (key, value) VALUES ('budget', 0.0)")
         self.conn.commit()
+    def get_budget(self):
+        cursor = self.conn.cursor()
+        cursor.execute("SELECT value FROM settings WHERE key='budget'")
+        return cursor.fetchone()[0]
+
+    def set_budget(self):
+        new_budget = simpledialog.askfloat("Set Budget", "Enter your monthly budget:", minvalue=0)
+        if new_budget is not None:
+            cursor = self.conn.cursor()
+            cursor.execute("UPDATE settings SET value=? WHERE key='budget'", (new_budget,))
+            self.conn.commit()
+            self.load_data_from_db()
 
